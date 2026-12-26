@@ -25,7 +25,7 @@ function ct_start()
     global.ct_state = { passed: 0, failed: 0, lines: [], part: "", index: -1, steps: [], at: 0, frames: 0, done: false, before: 0, bad: 0, time: 0, parts: [], shared: {}, wait: undefined, since: 0 };
     array_push(global.ct_state.parts, ["facts", ct_facts], ["every format", ct_formats], ["voices", ct_voices], ["tracks and ends", ct_ends]);
     array_push(global.ct_state.parts, ["tempo, gain, rate", ct_options], ["seek", ct_seek], ["heard position", ct_heard], ["playlist", ct_playlist]);
-    array_push(global.ct_state.parts, ["broken files", ct_broken], ["wrong arguments", ct_wrong], ["tools", ct_tools], ["the player", ct_player], ["shutdown", ct_shutdown]);
+    array_push(global.ct_state.parts, ["broken files", ct_broken], ["wrong arguments", ct_wrong], ["tools", ct_tools], ["the player", ct_player], ["speed", ct_speed], ["shutdown", ct_shutdown]);
 }
 /// Frees what a part left open when the page is closed in the middle
 function ct_stop()
@@ -545,6 +545,36 @@ function ct_player()
         global.ct_state.shared.player = undefined;
         ct_same(chiptune_count(), 0, "destroy frees the music");
     });
+}
+
+/// How long it takes to work out one second of music at 48000 Hz: 5 runs of 10 seconds each, the middle one. One file per step
+function ct_speed()
+{
+    var _files = [["ct_theme.nsf", "NES"], ["ct_theme.gbs", "Game Boy"], ["ct_theme.spc", "Super Nintendo"], ["ct_theme.vgm", "Mega Drive FM"]];
+    for (var _i = 0; _i < array_length(_files); _i++)
+    {
+        ct_then(method({ f: _files[_i] }, function()
+        {
+            var _m = ct_open(f[0], 48000);
+            if (_m == 0) return;
+            chiptune_set_option(_m, ChiptuneOption.Loop, 1);
+            var _times = [];
+            var _frames = 0;
+            for (var _run = 0; _run < 5; _run++)
+            {
+                chiptune_start_track(_m, 0);
+                var _t0 = get_timer();
+                var _r = ct_render(_m, 10, 4800);
+                array_push(_times, (get_timer() - _t0) / 10000); // microseconds for 10 s -> milliseconds for 1 s
+                _frames = _r.frames;
+                ct_drop(_r);
+            }
+            array_sort(_times, true);
+            ct_same(_frames, 480000, f[0] + " 10 seconds for the speed test");
+            ct_log($"speed {f[1]}: {string_format(_times[2], 1, 2)} ms per second of music ({f[0]}, 48000 Hz)");
+            chiptune_free(_m);
+        }));
+    }
 }
 
 function ct_shutdown()

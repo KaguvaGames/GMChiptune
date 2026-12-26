@@ -33,22 +33,25 @@ built and tested.
 
 ## Status
 
-Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 314 checks, among them a
+Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 323 checks, among them a
 checksum of 3 seconds of every format: the same file gives the same samples, bit for bit, on every platform below.
+(The Windows, Linux, browser and emulator runs had 314: the 9 checks of the speed part came after them.)
 
 | Platform | Self-test | Where |
 |---|---|---|
 | Windows x64 | 314 passed, 0 failed | a PC |
-| macOS (universal: Apple processor and Intel) | 314 passed, 0 failed | a Mac mini (Apple processor) |
+| macOS (universal: Apple processor and Intel) | 323 passed, 0 failed | a Mac mini (Apple processor) |
 | Linux x64 | 314 passed, 0 failed | Ubuntu 24.04, a virtual machine |
 | HTML5 | 314 passed, 0 failed | Edge without a window |
 | Android (arm64, armv7, x86_64) | 314 passed, 0 failed | emulator, Android 15, arm64 |
 | iOS | 314 passed, 0 failed | iPhone 17 simulator, iOS 27.2 |
+| iOS, real phone | 323 passed, 0 failed (silent) | iPhone 13; libgme as its own embedded framework |
+| Android, real phone | 323 passed, 0 failed (silent) | Pixel 9 |
 
 The engine alone has 110 more checks (with sanitizers on the Mac, and the same checksums on Linux and in WebAssembly),
 among them more than 2000 broken or cut files: an error, never a crash.
 
-**Not tried:** real phones, Intel Macs, YYC, Firefox and Safari, and music files of real games (the test files were
+**Not tried:** other phones, Intel Macs, YYC, Firefox and Safari, and music files of real games (the test files were
 written for this repository; ripped game music is not ours to share). Nobody has listened to it: the sound was
 checked by numbers, silently.
 
@@ -57,19 +60,21 @@ checked by numbers, silently.
 
 ## Speed and size
 
-Measured on a Mac mini (Apple M1), native code, one core: the time to work out one second of music at 48000 Hz stereo
-(median of 7 runs of 60 seconds, `tests/bench.sh`), and the demo's theme against OGG Vorbis files of the same 60 seconds.
+Milliseconds to work out one second of music at 48000 Hz stereo, measured by the demo's self-test (5 runs of 10 seconds,
+the middle one). Lower is faster.
 
-| Case | Result |
-|---|---|
-| 1 s of NES music (.nsf) | 0.26 ms |
-| 1 s of Game Boy music (.gbs) | 0.72 ms |
-| 1 s of Super Nintendo music (.spc) | 3.3 ms |
-| 1 s of Mega Drive FM music (.vgm, YM2612) | 42.5 ms |
-| 60 s NES theme: .nsf vs OGG | 3.1 KB vs 400 KB (mono, 53 kbps) / 689 KB (stereo, 94 kbps) |
+| Music | Pixel 9 | iPhone 13 | Mac mini (M1) |
+|---|---|---|---|
+| NES (.nsf) | 1.1 ms | 0.95 ms | 0.30 ms |
+| Game Boy (.gbs) | 1.4 ms | 1.1 ms | 0.80 ms |
+| Super Nintendo (.spc) | 4.1 ms | 3.4 ms | 3.6 ms |
+| Mega Drive FM (.vgm) | 51 ms | 42 ms | 46 ms |
 
-The Mega Drive's FM chip is emulated cycle by cycle (the "Nuked" core, the only one under the LGPL): about 4% of one
-M1 core for one track, more on phones and in browsers. Play one such track at a time on slow devices, or make it a
+Size: the demo's NES theme plays 60 seconds from a 3.1 KB .nsf. The same 60 seconds as OGG Vorbis are 400 KB in mono
+(53 kbps) or 689 KB in stereo (94 kbps). `tests/bench.sh` measures the engine alone, without GameMaker.
+
+The Mega Drive's FM chip is emulated cycle by cycle (the "Nuked" core, the only one under the LGPL): about 5% of one
+core for one track, on the Mac and on both phones. Play one such track at a time on slow devices, or make it a
 sound with `chiptune_track_sound` first. The others cost little.
 
 ## The demo
