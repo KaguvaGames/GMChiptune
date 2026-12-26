@@ -1,0 +1,223 @@
+[gml_api]
+module GMChiptune;
+
+// GMChiptune: music files of old consoles and computers (.nsf .nsfe .spc .gbs .vgm .vgz .gym .hes .kss .ay .sap) on
+// game_music_emu (libgme, LGPL-2.1, a separate library: see the README).
+//
+// Flow: music = chiptune_load(file) -> player = new ChiptunePlayer(music, { track: 0 }) -> player.play(). That part is GML
+// (GMChiptune_Tools): it puts the sound into one of GameMaker's audio queues. The functions here are the engine under it.
+//
+// Two places in a track: where the next sound is worked out (chiptune_render), and what the player hears now (chiptune_sync
+// tells it). Changes (tempo, mutes, seeks) work at the first; chiptune_get_state tells about the second.
+//
+// Counting: tracks and voices from 0. Times in seconds.
+// Functions that can fail return a ChiptuneError (Ok = 0); chiptune_last_error() explains it.
+
+[global, bind = typed_gml]
+enum ChiptuneError : int32
+{
+    Ok = 0,
+    NoMusic = -1,            // this number is no music, or it was freed
+    InvalidArgument = -2,
+    Failed = -3              // libgme refused: chiptune_last_error() has its words
+}
+
+// chiptune_set_option
+[global, bind = typed_gml]
+enum ChiptuneOption : int32
+{
+    Tempo = 0,               // 0.25 to 4 times as fast; the pitch stays. Default 1
+    Gain = 1,                // 0 to 4, of the sound it makes. Default 1
+    StereoDepth = 2,         // 0 (default, as the console had it) to 1: more room between the voices
+    Loop = 3,                // 1 = never ends, it goes round as in the game. 0 (default) = the track's length, then a fade
+    Fade = 4,                // seconds of the fade at the end of the track with Loop 0. Default: what the file says, else 8
+    Treble = 5,              // decibels, -50 to 5. Default 0: the console's own sound
+    Bass = 6,                // the lowest frequency it keeps, 1 to 16000 Hz. Default 15
+    Accuracy = 7,            // 1 = libgme's more exact emulation where it has one (slower). Default 0
+    IgnoreSilence = 8,       // 1 = a track never ends by being silent. Default 0: 6 seconds of silence end it
+    SampleRate = 9,          // of the sound it makes: 8000 to 96000, default chiptune_preferred_rate(). Starts the track again
+    Length = 10              // seconds until the fade with Loop 0. Default 0 = what the file says, else 150
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Structs
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global]
+class `[[ChiptuneInfo]]` prototype Object
+{
+    [field] property system : string { get; set; }          // "Nintendo NES", "Super Nintendo"...
+    [field] property game : string { get; set; }
+    [field] property song : string { get; set; }            // the track's title, "" where the format has none
+    [field] property author : string { get; set; }
+    [field] property copyright : string { get; set; }
+    [field] property comment : string { get; set; }
+    [field] property dumper : string { get; set; }          // who made the file
+    [field] property length : real { get; set; }            // seconds, -1 = the file doesn't say
+    [field] property intro_length : real { get; set; }      // seconds before the part that repeats, -1 = unknown
+    [field] property loop_length : real { get; set; }       // seconds of the part that repeats, -1 = unknown
+    [field] property play_length : real { get; set; }       // how long it plays with Loop 0, before the fade
+    [field] property fade_length : real { get; set; }       // seconds of that fade
+    [field] property track : int32 { get; set; }
+    [field] property tracks : int32 { get; set; }
+    [field] property voices : int32 { get; set; }
+}
+
+// What the player hears now
+[global]
+class `[[ChiptuneState]]` prototype Object
+{
+    [field] property track : int32 { get; set; }
+    [field] property seconds : real { get; set; }           // where in the track, at tempo 1
+    [field] property rendered_seconds : real { get; set; }  // how far the sound is worked out
+    [field] property rendered : real { get; set; }          // frames worked out so far (they never go back, also after a seek)
+    [field] property heard : real { get; set; }             // frames heard so far
+    [field] property finished : bool { get; set; }          // the end was worked out: chiptune_render gives nothing more
+    [field] property ended : bool { get; set; }             // the end was heard
+    [field] property fading : bool { get; set; }            // the fade at the end has begun (where it is heard)
+}
+
+// ---------------------------------------------------------------------------------------------------------------------
+// General
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function chiptune_get_version() : string;
+
+// Of libgme, as this extension was built with it
+[global, bind = typed_gml]
+function chiptune_library_version() : string;
+
+// HTML5: false for a moment after the start, while the browser gets WebAssembly ready. True everywhere else
+[global, bind = typed_gml]
+function chiptune_is_ready() : bool;
+
+// The rate of the device's own sound where it is known (browsers), else 48000. Nothing has to be converted at this rate
+[global, bind = typed_gml]
+function chiptune_preferred_rate() : int32;
+
+// Why the last call failed, "" if it worked
+[global, bind = typed_gml]
+function chiptune_last_error() : string;
+
+// The file types it knows: "nsf;nsfe;spc;gbs;vgm;vgz;gym;hes;kss;ay;sap"
+[global, bind = typed_gml]
+function chiptune_extensions() : string;
+
+[global, finish_fn, bind = typed_gml]
+function chiptune_shutdown() : unit;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Music files
+// ---------------------------------------------------------------------------------------------------------------------
+
+// The file type ("nsf", "spc"... as chiptune_extensions writes them) of these bytes, or "" when it is none of them. Quick: it
+// only reads the start, so a file can look right and still be broken. A .vgz says "vgz"
+[global, bind = typed_gml]
+function chiptune_probe([type_hint = buffer] buffer : gmval, [type_hint = `real?`] offset : gmval, [type_hint = `real?`] size : gmval) : string;
+
+// Opens music from a buffer, which can be deleted right after. Returns its number, or 0: chiptune_last_error(). It is ready at
+// its first track. chiptune_load opens files
+[global, bind = typed_gml]
+function chiptune_load_buffer([type_hint = buffer] buffer : gmval, [type_hint = `real?`] offset : gmval, [type_hint = `real?`] size : gmval) : real;
+
+// An .m3u playlist for it (libgme's kind: "file.nsf::NSF,1,Title,0:16,,2"): its tracks, titles and times replace the file's.
+// Starts the first track
+[global, bind = typed_gml]
+function chiptune_load_playlist(music : real, [type_hint = buffer] buffer : gmval, [type_hint = `real?`] offset : gmval, [type_hint = `real?`] size : gmval) : int32;
+
+[global, bind = typed_gml]
+function chiptune_free(music : real) : bool;
+
+[global, bind = typed_gml]
+function chiptune_exists(music : real) : bool;
+
+[global, bind = typed_gml]
+function chiptune_count() : int32;
+
+[global, bind = typed_gml]
+function chiptune_track_count(music : real) : int32;
+
+// track: default the one that plays
+[global, bind = typed_gml, type_hint = `ChiptuneInfo`]
+function chiptune_get_info(music : real, [type_hint = `int32?`] track : gmval) : gmval;
+
+// What libgme found odd in the file, or ""
+[global, bind = typed_gml]
+function chiptune_get_warning(music : real) : string;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Sound
+// ---------------------------------------------------------------------------------------------------------------------
+
+// Starts a track from its beginning
+[global, bind = typed_gml]
+function chiptune_start_track(music : real, track : int32) : int32;
+
+[global, bind = typed_gml]
+function chiptune_get_track(music : real) : int32;
+
+[global, bind = typed_gml]
+function chiptune_set_option(music : real, option : int32, value : real) : int32;
+
+[global, bind = typed_gml]
+function chiptune_get_option(music : real, option : int32) : real;
+
+// The fade at the end, set by hand: it begins at so many seconds into the track and lasts so long. start below 0 = no fade, the
+// track goes on for ever. chiptune_set_option(Loop or Length or Fade) sets it again the usual way
+[global, bind = typed_gml]
+function chiptune_set_fade(music : real, start : real, seconds : real) : int32;
+
+// Works out the next frames (one frame = left and right, buffer_s16) and writes them into the buffer at offset (bytes).
+// Returns how many frames it wrote: fewer at the end of the track, then 0. Or a ChiptuneError
+[global, bind = typed_gml]
+function chiptune_render(music : real, [type_hint = buffer] buffer : gmval, offset : real, frames : int32) : int32;
+
+// Tells the engine how many of the frames so far were heard (ChiptunePlayer does this). Without any call of it,
+// chiptune_get_state is that of the last chiptune_render
+[global, bind = typed_gml]
+function chiptune_sync(music : real, frames : real) : int32;
+
+// Forget what was worked out and not heard yet: it will not be. After a seek, when the queue was emptied
+[global, bind = typed_gml]
+function chiptune_drop_pending(music : real) : int32;
+
+[global, bind = typed_gml, type_hint = `ChiptuneState`]
+function chiptune_get_state(music : real) : gmval;
+
+// The same as chiptune_get_state(music).finished, without making a struct: for every frame
+[global, bind = typed_gml]
+function chiptune_is_finished(music : real) : bool;
+
+// The same as chiptune_get_state(music).rendered
+[global, bind = typed_gml]
+function chiptune_get_rendered(music : real) : real;
+
+// To that time of the track (seconds at tempo 1). Every seek starts the track again and runs forward to it, so a time always
+// sounds the same however it was reached; long jumps take a moment. Returns the seconds where it is now
+[global, bind = typed_gml]
+function chiptune_seek(music : real, seconds : real) : real;
+
+// ---------------------------------------------------------------------------------------------------------------------
+// Voices (the channels of the sound chip: "Square 1", "Triangle", "DSP 3"...)
+// ---------------------------------------------------------------------------------------------------------------------
+
+[global, bind = typed_gml]
+function chiptune_voice_count(music : real) : int32;
+
+[global, bind = typed_gml]
+function chiptune_voice_name(music : real, voice : int32) : string;
+
+// voice -1 = all. A muted voice goes on silently: it comes back in the middle of its notes
+[global, bind = typed_gml]
+function chiptune_voice_mute(music : real, voice : int32, muted : bool) : int32;
+
+[global, bind = typed_gml]
+function chiptune_voice_is_muted(music : real, voice : int32) : bool;
+
+// All at once: bit n = voice n muted
+[global, bind = typed_gml]
+function chiptune_set_mute_mask(music : real, mask : int32) : int32;
+
+[global, bind = typed_gml]
+function chiptune_get_mute_mask(music : real) : int32;

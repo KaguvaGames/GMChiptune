@@ -1,0 +1,41 @@
+{
+ "timeout": 900000,
+ "steps": [
+  {
+   "until": "Entering main loop",
+   "timeout": 120000
+  },
+  {
+   "wait": 1500,
+   "click": [
+    1270,
+    710
+   ]
+  },
+  {
+   "until": "shot tests ",
+   "timeout": 600000
+  },
+  {
+   "shot": "tests"
+  },
+  {
+   "until": "shot menu ",
+   "timeout": 120000
+  },
+  {
+   "shot": "menu"
+  },
+  {
+   "until": "shot player ",
+   "timeout": 120000
+  },
+  {
+   "shot": "player"
+  },
+  {
+   "until": "RESULT=",
+   "timeout": 60000
+  }
+ ]
+}

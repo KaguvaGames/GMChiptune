@@ -1,0 +1,10 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMChiptune_Tools",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMChiptune_Tools",
+  "parent":{"name":"GMChiptune","path":"folders/GMChiptune.yy",},
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

@@ -1,0 +1,10 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# binaries built by CMake into the extension folder
+source/GMChiptune_gml/extensions/GMChiptune/*.pdb
+source/GMChiptune_gml/extensions/GMChiptune/*.lib
+source/GMChiptune_gml/extensions/GMChiptune/*.exp
+.DS_Store
+_work/

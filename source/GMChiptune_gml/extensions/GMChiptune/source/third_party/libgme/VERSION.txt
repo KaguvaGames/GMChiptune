@@ -1,0 +1,2 @@
+libgme 0.6.6, from libgme-0.6.6-src.tar.gz (SHA-256 e24407e28b0f9cff49fe725c9b5f71c0d6afd85176e907a3413188dc8dc142b7).
+Unchanged, without demo/, player/, test/ and the GPL MAME YM2612 emulator.
