@@ -31,6 +31,19 @@ built and tested.
 
 ![The player of the demo](docs/pictures/player.png)
 
+## When to use it
+
+**A good choice for:**
+
+- Real console music files, such as .nsf, .spc and .vgm: 60 seconds of our NES theme are 3.1 KB, against 400 KB as mono OGG.
+- Retro games that mute or solo single voices of the sound chip while they play, for example only drums and bass for a boss.
+
+**Better with something else:**
+
+- Finished songs that never change: play an OGG with GameMaker's audio_play_sound, with no emulator and no LGPL rules to follow.
+- Closed games on the App Store whose publisher wants no licence doubt: the LGPL question there was never settled.
+- Several Mega Drive tracks at once on slow devices: each takes about 5% of a processor core, so turn them into sounds first.
+
 ## Status
 
 Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 323 checks, among them a
@@ -139,7 +152,7 @@ too (`-DBUILD_SHARED_LIBS=ON`); GMChiptune needs its `gme_*` functions and nothi
 
 **iOS.** GameMaker links an extension's code into the app statically, which under the LGPL would mean shipping your
 game's object files so that it can be linked again. GMChiptune avoids that: libgme is a dynamic framework of its own
-(`libgme.xcframework`, embedded and signed like the frameworks of other SDKs), and only GMChiptune's MIT glue is
+(`libgme.xcframework`, embedded and signed like the frameworks of other SDKs), and only GMChiptune's own glue code is
 linked into the program. Someone who has your app can put another libgme.framework in it and sign it with their own
 certificate. **One thing remains open:** many people think the App Store's terms of use (one Apple account, no
 copying of the app) add limits that the LGPL forbids. This was argued over GPL apps and never settled for the LGPL.
