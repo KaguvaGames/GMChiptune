@@ -551,7 +551,7 @@ That's all there is to it!
 
 ====================================================================================================
 2. Only in the demo, not in the extension: the font Noto Sans, Copyright 2022 The Noto Project Authors
-   (https://github.com/notofonts/latin-greek-cyrillic). SIL Open Font License 1.1: https://openfontlicense.org
+   (https://github.com/notofonts/latin-greek-cyrillic). SIL Open Font License 1.1: https://openfontlicense.org (text in tools/assets/OFL.txt)
 ====================================================================================================
 
 The test music of the demo (datafiles/chiptune_test) was written for GMChiptune by tools/music/make_chips.py and is given
