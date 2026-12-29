@@ -118,7 +118,7 @@ GMChiptune, and so was the tune of the first page (`tools/music/make_room_tune.p
 GMChiptune's own code (the GML, the C++ glue, the tools) has a free licence ([LICENSE](LICENSE)): use it for anything,
 also in games that you sell, if your game shows this line in its credits:
 
-    Uses GMChiptune by Kaguva Games
+    Uses GMChiptune by Kaguva
 
 libgme is not ours, and has its own licence: the **GNU Lesser General Public License 2.1** (LGPL). The next section
 says what that means for your game. [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt) has every licence text.
@@ -177,5 +177,5 @@ this repository.
 
 ## Support
 
-GMChiptune is free, also in games that you sell. If it helps your game, you can support Kaguva Games on Ko-fi:
+GMChiptune is free, also in games that you sell. If it helps your game, you can support Kaguva on Ko-fi:
 https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.

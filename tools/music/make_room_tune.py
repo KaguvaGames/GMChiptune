@@ -2,7 +2,7 @@
 
     python tools/music/make_room_tune.py        writes source/GMChiptune_gml/datafiles/chiptune_room/*
 
-The tune is Kaguva Games' own (CC0, see LICENSE-THIRD-PARTY.txt). The players of the files come from make_chips.py.
+The tune is Kaguva's own (CC0, see LICENSE-THIRD-PARTY.txt). The players of the files come from make_chips.py.
 """
 import math, struct
 import make_chips as mc

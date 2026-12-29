@@ -29,5 +29,5 @@ for (var _i = 0; _i < 3; _i++)
 }
 var _ready = chiptune_is_ready();
 demo_text(DEMO_W / 2, 620, _ready ? $"GMChiptune {chiptune_get_version()} with libgme {chiptune_library_version()} (LGPL-2.1, its own library)" : "One moment...", DEMO_SOFT, 20, fa_center);
-demo_text(DEMO_W / 2, 652, "The music was written for this demo by Kaguva Games (CC0).", DEMO_SOFT, 20, fa_center);
+demo_text(DEMO_W / 2, 652, "The music was written for this demo by Kaguva (CC0).", DEMO_SOFT, 20, fa_center);
 if (_go != "" && _ready) open_page(_go);
