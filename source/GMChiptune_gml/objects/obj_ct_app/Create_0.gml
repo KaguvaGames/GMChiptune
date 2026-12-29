@@ -13,7 +13,15 @@ autotest = DEMO_AUTOTEST || (os_browser == browser_not_a_browser && environment_
 for (var _i = 0; _i <= parameter_count(); _i++) if (string_pos("autotest", parameter_string(_i)) > 0) autotest = true;
 // The unattended run is silent everywhere: everything still plays, at volume 0
 if (autotest) audio_master_gain(0);
-order = ["tests", "menu", "player"];
+order = ["tests", "menu", "room", "player"];
+// GMCHIPTUNE_SHOW=1: writes the film of the room to the folder show in the save folder, and its sound
+film = os_browser == browser_not_a_browser && environment_get_variable("GMCHIPTUNE_SHOW") != "";
+if (film)
+{
+    if (directory_exists("show")) directory_destroy("show");
+    directory_create("show");
+}
+first = !autotest;      // the demo starts with the room
 turn = -1;
 frames = 0;
 shot = "";
@@ -24,6 +32,7 @@ open_page = function(_name)
     page = undefined;
     switch (_name)
     {
+        case "room": page = new DemoRoomPage(); break;
         case "player": page = new DemoPlayerPage(); break;
         case "tests": page = new DemoTestsPage(); break;
     }

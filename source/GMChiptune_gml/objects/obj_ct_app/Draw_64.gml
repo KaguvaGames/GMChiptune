@@ -2,7 +2,7 @@ draw_clear(DEMO_BACK);
 if (page != undefined)
 {
     page.draw();
-    if (page != undefined)
+    if (page != undefined && !film)
     {
         demo_text(DEMO_W / 2, 14, page.title, DEMO_TEXT, 30, fa_center);
         if (demo_button(12, 8, 210, 50, "< Back to menu")) open_page("menu");
@@ -13,17 +13,18 @@ demo_text(DEMO_W / 2, 26, "GMChiptune", c_white, 64, fa_center);
 demo_text(DEMO_W / 2, 124, "The music of old consoles and computers for GameMaker, in a few kilobytes", DEMO_SOFT, 26, fa_center);
 demo_text(DEMO_W / 2, 160, "NES  Game Boy  Super Nintendo  Master System  Genesis  PC Engine  MSX  ZX Spectrum  Atari", DEMO_SOFT, 20, fa_center);
 var _cards = [
+    ["room", "One tune, four chips", "Every voice of the chip is a\ncreature on the television"],
     ["player", "Player", "Eleven files, one for each format:\ntracks, titles, tempo, loops and voices"],
     ["tests", "Self-test", "The same samples as on every\nother platform, and much more"]];
 var _go = "";
-for (var _i = 0; _i < 2; _i++)
+for (var _i = 0; _i < 3; _i++)
 {
-    var _x = 100 + _i * 550, _y = 250;
-    var _over = demo_mouse_in(_x, _y, 530, 196);
-    demo_round(_x, _y, 530, 196, _over ? #2c3a55 : DEMO_PANEL, 24);
+    var _x = 40 + _i * 405, _y = 250;
+    var _over = demo_mouse_in(_x, _y, 390, 196);
+    demo_round(_x, _y, 390, 196, _over ? #2c3a55 : DEMO_PANEL, 24);
     demo_round(_x, _y + 24, 8, 148, demo_color(_i * 3), 6);
-    demo_text(_x + 34, _y + 26, _cards[_i][1], c_white, 40);
-    demo_text(_x + 34, _y + 92, _cards[_i][2], DEMO_SOFT, 24);
+    demo_text(_x + 34, _y + 26, _cards[_i][1], c_white, 32);
+    demo_text(_x + 34, _y + 92, _cards[_i][2], DEMO_SOFT, 19);
     if (_over && mouse_check_button_pressed(mb_left) && !autotest) _go = _cards[_i][0];
 }
 var _ready = chiptune_is_ready();

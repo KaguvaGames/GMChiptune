@@ -554,5 +554,5 @@ That's all there is to it!
    (https://github.com/notofonts/latin-greek-cyrillic). SIL Open Font License 1.1: https://openfontlicense.org (text in tools/assets/OFL.txt)
 ====================================================================================================
 
-The test music of the demo (datafiles/chiptune_test) was written for GMChiptune by tools/music/make_chips.py and is given
-to the public domain (CC0 1.0): use it for anything. No music of any game or anybody else is used.
+The test music of the demo (datafiles/chiptune_test) and the tune of its first page (datafiles/chiptune_room) were written for
+GMChiptune by tools/music/make_chips.py and tools/music/make_room_tune.py and are given to the public domain (CC0 1.0): use it for anything. No music of any game or anybody else is used.

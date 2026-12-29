@@ -29,7 +29,7 @@ player.destroy();
 **[docs/API.md](docs/API.md)** has every function. [docs/HANDOFF.md](docs/HANDOFF.md) is for developers: how it is
 built and tested.
 
-![The player of the demo](docs/pictures/player.png)
+![One tune, four chips: the first page of the demo](docs/pictures/room.jpg)
 
 ## When to use it
 
@@ -92,9 +92,15 @@ sound with `chiptune_track_sound` first. The others cost little.
 
 ## The demo
 
-The project in `source/GMChiptune_gml`: a player with every test file, track list, seek bar, tempo and volume, fades
+The project in `source/GMChiptune_gml` starts with **One tune, four chips**: an old television, four cartridges and one tune,
+written for the NES, the Game Boy, the Mega Drive and the Super Nintendo. Change the cartridge while it plays, and touch a
+little monster to silence its voice.
+
+![The player of the demo](docs/pictures/player.png)
+
+Then a player with every test file, track list, seek bar, tempo and volume, fades
 and a button for every voice; and the self-test. The test music was written by `tools/music/make_chips.py` for
-GMChiptune: one theme for every chip, given to the public domain.
+GMChiptune, and so was the tune of the first page (`tools/music/make_room_tune.py`), given to the public domain.
 
 ## Know before you use it
 

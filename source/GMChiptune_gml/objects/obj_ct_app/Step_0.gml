@@ -9,6 +9,11 @@ if (os_browser != browser_not_a_browser && (page_w != browser_width || page_h !=
     window_center();
 }
 if (!chiptune_is_ready()) exit; // browsers: for a moment after the start
+if (first)
+{
+    first = false;
+    open_page("room");
+}
 if (page != undefined) page.step(min(delta_time / 1000000, 0.1));
 if (!autotest)
 {
