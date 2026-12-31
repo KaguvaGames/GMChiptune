@@ -103,7 +103,7 @@ int main(int argc, char** argv)
         std::printf("  %s | game \"%s\" song \"%s\" author \"%s\" | %d tracks, %d voices | length %.1f play %.1f fade %.1f\n",
                     info.system.c_str(), info.game.c_str(), info.song.c_str(), info.author.c_str(), info.tracks, info.voices,
                     info.length, info.play, info.fade);
-        check(info.author == "Kaguva Games" || std::string(name).find(".hes") != std::string::npos ||
+        check(info.author == "Kaguva" || std::string(name).find(".hes") != std::string::npos ||
                   std::string(name).find(".kss") != std::string::npos || std::string(name).find(".gym") != std::string::npos,
               std::string(name) + " has its author");
         double rms = 0;

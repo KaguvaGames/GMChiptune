@@ -2,7 +2,7 @@
 
     python tools/music/make_chips.py            writes source/GMChiptune_gml/datafiles/chiptune_test/*
 
-Everything here is made by this script: the tunes are Kaguva Games' own (CC0, see LICENSE-THIRD-PARTY.txt), and so are the
+Everything here is made by this script: the tunes are Kaguva's own (CC0, see LICENSE-THIRD-PARTY.txt), and so are the
 small players in each file (6502, HuC6280, Z80, Game Boy and SPC700 machine code, assembled below). No game music is used.
 
 Each player reads a "register stream": per frame, pairs of (register, value) ended by 0xFF; 0xFE jumps to the loop point.
@@ -34,9 +34,9 @@ TUNES = [
     {'name': 'Kaguva Theme', 'lead': THEME_LEAD, 'bass': THEME_BASS, 'hat': THEME_HAT, 'loop': True},
     {'name': 'Short Jingle', 'lead': JINGLE_LEAD, 'bass': JINGLE_BASS, 'hat': JINGLE_HAT, 'loop': False},
 ]
-AUTHOR = 'Kaguva Games'
+AUTHOR = 'Kaguva'
 GAME = 'GMChiptune tests'
-COPYRIGHT = '2026 Kaguva Games, CC0'
+COPYRIGHT = '2026 Kaguva, CC0'
 
 for t in TUNES:
     for part in ('lead', 'bass', 'hat'):

@@ -213,7 +213,7 @@ function ct_formats()
         ct_same(chiptune_track_count(_m), _f[3], _f[0] + " track count");
         ct_same(chiptune_voice_count(_m), _f[4], _f[0] + " voices");
         ct_ok(chiptune_voice_name(_m, 0) != "", _f[0] + " voice name");
-        if (_f[1] != "hes" && _f[1] != "kss" && _f[1] != "gym") ct_same(_info.author, "Kaguva Games", _f[0] + " author");
+        if (_f[1] != "hes" && _f[1] != "kss" && _f[1] != "gym") ct_same(_info.author, "Kaguva", _f[0] + " author");
         var _r = ct_render(_m, 3);
         ct_same(_r.frames, 132300, _f[0] + " 3 seconds");
         var _rms = ct_rms(_r);
@@ -514,14 +514,24 @@ function ct_player()
         chiptune_set_option(_p.music, ChiptuneOption.Loop, 1);
         _p.play();
         global.ct_state.shared.started = current_time;
+        global.ct_state.shared.played = current_time;
+        // A busy or slow browser can make no frame for a second or more (headless Edge, 2026-12-31). A fixed 1.5 s from play()
+        // then failed both ways: a long frame before the sound could start read 0 s, one at the end of the 1.5 s read 2.6 s.
+        // So: wait (at most 5 s) until it is heard, give it 1.5 s, and compare where it is with the time that really passed since
+        // play(). It counts what was heard, so it can't be ahead of that; a sound that never starts fails as before
+        ct_until(function() { var _s = global.ct_state.shared; return _s.player.position() > 0 || current_time - _s.started > 5000; });
+    });
+    ct_then(function()
+    {
+        global.ct_state.shared.started = current_time;
         ct_until(function() { return current_time - global.ct_state.shared.started > 1500; });
     });
     ct_then(function()
     {
         var _p = global.ct_state.shared.player;
         ct_ok(_p.is_playing(), "the theme plays");
-        var _at = _p.position();
-        ct_ok(_at > 0.5 && _at < 2.5, $"heard at {_at} s after 1.5 s");
+        var _at = _p.position(), _since = (current_time - global.ct_state.shared.played) / 1000;
+        ct_ok(_at > 0.5 && _at < _since + 0.25, $"heard at {_at} s, {_since} s after play");
         ct_near(_p.seek(8), 8, 0.05, "the player seeks");
         _p.pause();
         ct_ok(_p.is_paused() && !_p.is_playing(), "paused");

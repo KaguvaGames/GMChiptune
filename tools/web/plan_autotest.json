@@ -27,8 +27,21 @@
    "shot": "menu"
   },
   {
+   "until": "shot room ",
+   "timeout": 300000
+  },
+  {
+   "eval": "'room shot at ' + Math.round(performance.now()/1000) + ' s'"
+  },
+  {
+   "shot": "room"
+  },
+  {
    "until": "shot player ",
-   "timeout": 120000
+   "timeout": 300000
+  },
+  {
+   "eval": "'player shot at ' + Math.round(performance.now()/1000) + ' s'"
   },
   {
    "shot": "player"
