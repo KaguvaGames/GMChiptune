@@ -46,16 +46,17 @@ built and tested.
 
 ## Status
 
-Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 323 checks, among them a
+Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 329 checks, among them a
 checksum of 3 seconds of every format: the same file gives the same samples, bit for bit, on every platform below.
-(The Windows, Linux, browser and emulator runs had 314: the 9 checks of the speed part came after them.)
+(The runs with 314 were before the 9 checks of the speed part, and those with 323 before 6 checks of sounds made after
+another one was freed.)
 
 | Platform | Self-test | Where |
 |---|---|---|
-| Windows x64 | 314 passed, 0 failed | a PC |
+| Windows x64 | 329 passed, 0 failed | a PC, 2027-01-01 |
 | macOS (universal: Apple processor and Intel) | 323 passed, 0 failed | a Mac mini (Apple processor) |
 | Linux x64 | 314 passed, 0 failed | Ubuntu 24.04, a virtual machine |
-| HTML5 | 314 passed, 0 failed | Edge without a window |
+| HTML5 | 329 passed, 0 failed | Edge without a window, 2027-01-01 |
 | Android (arm64, armv7, x86_64) | 314 passed, 0 failed | emulator, Android 15, arm64 |
 | iOS | 314 passed, 0 failed | iPhone 17 simulator, iOS 27.2 |
 | iOS, real phone | 323 passed, 0 failed (silent) | iPhone 13; libgme as its own embedded framework |

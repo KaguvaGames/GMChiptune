@@ -474,6 +474,13 @@ function ct_tools()
 {
     ct_same(chiptune_time_text(185), "3:05", "time text");
     var _m = ct_open("ct_theme.nsfe");
+    // made after another one was freed: in browsers every second one was silent (see tools/web/bridge.js)
+    for (var _i = 0; _i < 6; _i++)
+    {
+        var _again = chiptune_track_sound(_m, 1, 20);
+        ct_ok(_again != undefined && audio_exists(_again.sound), $"sound {_i + 1} after a freed one: {_again == undefined ? -1 : _again.sound}");
+        if (_again != undefined) _again.destroy();
+    }
     var _snd = chiptune_track_sound(_m, 1, 20);
     ct_ok(_snd != undefined && _snd.seconds > 0.5 && _snd.seconds < 12, "the jingle as a sound");
     if (_snd != undefined)
