@@ -1,8 +1,9 @@
-"""Writes the tune of the demo's page "One tune, four chips": the same music for four sound chips, with every voice of each chip at work.
+"""Writes the demo's own tunes, each for several sound chips, with every voice of each chip at work: "Four Chips" for the page "One tune, four
+chips", "Night Lights" for the concert and the waves, "Little Hero" for the run.
 
     python tools/music/make_room_tune.py        writes source/GMChiptune_gml/datafiles/chiptune_room/*
 
-The tune is Kaguva's own (CC0, see LICENSE-THIRD-PARTY.txt). The players of the files come from make_chips.py.
+The tunes are Kaguva's own (CC0, see LICENSE-THIRD-PARTY.txt). The players of the files come from make_chips.py.
 """
 import math, struct
 import make_chips as mc
@@ -22,6 +23,34 @@ KICK, SNARE, HAT = 1, 2, 3
 BEAT = [KICK, 0, HAT, 0, SNARE, 0, HAT, HAT, KICK, 0, KICK, HAT, SNARE, 0, HAT, 0]
 FILL = [KICK, 0, HAT, 0, SNARE, 0, HAT, 0, KICK, 0, SNARE, 0, SNARE, SNARE, SNARE, SNARE]
 assert sum(n for _, n in LEAD) == 128 and len(CHORDS) == 16
+BASS = {0: (0, 2), 2: (0, 1), 3: (12, 2), 5: (0, 1), 6: (12, 2)}    # in each half bar: when -> (how much higher, how long)
+ARP = (0, 1, 2, 3, 2, 1, 2, 3)
+TITLE = 'Four Chips'
+
+AM, F, C, G, DM, E = (45, (57, 60, 64)), (41, (57, 60, 65)), (48, (55, 60, 64)), (43, (55, 59, 62)), (38, (57, 62, 65)), (40, (56, 59, 64))
+NIGHT = dict(TITLE='Night Lights', STEP=0.11,
+             LEAD=[(69, 3), (72, 3), (76, 6), (74, 2), (72, 2),          (72, 3), (69, 3), (77, 6), (76, 2), (74, 2),
+                   (76, 3), (79, 3), (84, 6), (83, 2), (79, 2),          (79, 3), (74, 3), (83, 6), (81, 2), (79, 2),
+                   (81, 3), (77, 3), (74, 6), (81, 2), (77, 2),          (76, 3), (81, 3), (84, 6), (83, 2), (81, 2),
+                   (84, 3), (81, 3), (77, 4), (81, 2), (84, 2), (86, 2), (88, 6), (86, 2), (83, 4), (80, 4)],
+             CHORDS=[AM, AM, F, F, C, C, G, G, DM, DM, AM, AM, F, F, E, E],
+             BASS={0: (0, 1), 1: (0, 1), 2: (12, 1), 3: (0, 1), 4: (0, 1), 5: (0, 1), 6: (12, 1), 7: (0, 1)}, ARP=(0, 2, 1, 3, 2, 1, 3, 2),
+             BEAT=[KICK, 0, HAT, HAT, SNARE, 0, HAT, 0, KICK, HAT, KICK, 0, SNARE, 0, HAT, HAT],
+             FILL=[KICK, 0, HAT, HAT, SNARE, 0, HAT, 0, KICK, 0, KICK, SNARE, SNARE, HAT, SNARE, SNARE])
+HERO = dict(TITLE='Little Hero', STEP=0.1,
+            LEAD=[(79, 2), (76, 1), (79, 1), (84, 4), (83, 2), (84, 2), (86, 4),    (83, 2), (79, 1), (83, 1), (86, 4), (84, 2), (83, 2), (79, 4),
+                  (81, 2), (84, 1), (81, 1), (88, 4), (86, 2), (84, 2), (81, 4),    (84, 2), (81, 2), (77, 2), (81, 2), (84, 6), (86, 2),
+                  (88, 3), (86, 1), (84, 2), (79, 2), (84, 4), (88, 4),             (86, 3), (84, 1), (83, 2), (79, 2), (86, 4), (83, 4),
+                  (81, 2), (84, 2), (89, 4), (88, 2), (86, 2), (83, 2), (86, 2),    (84, 3), (79, 1), (76, 2), (79, 2), (84, 6), (79, 2)],
+            CHORDS=[C, C, G, G, AM, AM, F, F, C, C, G, G, F, G, C, C],
+            BASS={0: (0, 2), 3: (0, 1), 4: (7, 2), 6: (12, 1)}, ARP=(0, 1, 2, 1, 3, 2, 1, 2),
+            BEAT=[KICK, 0, HAT, KICK, SNARE, 0, HAT, 0, KICK, 0, HAT, 0, SNARE, 0, HAT, HAT],
+            FILL=[KICK, 0, HAT, KICK, SNARE, 0, HAT, 0, SNARE, 0, SNARE, HAT, SNARE, SNARE, SNARE, SNARE])
+
+
+def tune(song):
+    assert sum(n for _, n in song['LEAD']) == 128 and len(song['CHORDS']) == 16
+    globals().update(song)
 
 
 def steps():
@@ -35,9 +64,9 @@ def steps():
     for i in range(128):
         root, chord = CHORDS[i // 8]
         up = list(chord) + [chord[0] + 12]
-        out[i]['arp'] = (up[(0, 1, 2, 3, 2, 1, 2, 3)[i % 8]] + 12, 1)
-        if i % 8 in (0, 2, 3, 5, 6):
-            out[i]['bass'] = (root + (12 if i % 8 in (3, 6) else 0), {0: 2, 2: 1, 3: 2, 5: 1, 6: 2}[i % 8])
+        out[i]['arp'] = (up[ARP[i % 8]] + 12, 1)
+        if i % 8 in BASS:
+            out[i]['bass'] = (root + BASS[i % 8][0], BASS[i % 8][1])
         if i % 8 in (0, 3, 6):
             for k in range(3):
                 out[i][f'pad{k}'] = (chord[k], 2)
@@ -147,7 +176,7 @@ def make_nsf():
     init, play = mc.player_6502(0x4000, 0x00, 1)
     code, lab = mc.assemble(0x8000, init + [0x60] + play + mc.tables([stream(Nes(), 60.0988)]))
     head = b'NESM\x1a' + bytes([1, 1, 1]) + struct.pack('<HHH', 0x8000, lab['init'], lab['play'])
-    head += mc.text('Four Chips', 32) + mc.text(mc.AUTHOR, 32) + mc.text(mc.COPYRIGHT, 32)
+    head += mc.text(TITLE, 32) + mc.text(mc.AUTHOR, 32) + mc.text(mc.COPYRIGHT, 32)
     head += struct.pack('<H', 16639) + bytes(8) + struct.pack('<H', 19997) + bytes([0, 0]) + bytes(4)
     assert len(head) == 128 and len(code) < 0x7F00
     return head + code
@@ -157,7 +186,7 @@ def make_gbs():
     init, play = mc.player_gb(0xC000, 1)
     code, lab = mc.assemble(0x0470, init + play + mc.tables([stream(Gb(), 59.7275)]))
     head = b'GBS' + bytes([1, 1, 1]) + struct.pack('<HHHH', 0x0470, lab['init'], lab['play'], 0xFFFE)
-    head += bytes([0, 0]) + mc.text('Four Chips', 32) + mc.text(mc.AUTHOR, 32) + mc.text(mc.COPYRIGHT, 32)
+    head += bytes([0, 0]) + mc.text(TITLE, 32) + mc.text(mc.AUTHOR, 32) + mc.text(mc.COPYRIGHT, 32)
     assert len(code) < 0x7B00, len(code)
     return head + code
 
@@ -290,7 +319,7 @@ def make_spc():
     dsp[0x3D] = 0x80            # the last voice is noise
     dsp[0x5D] = 0xF0
     dsp[0x6C] = 0x3C
-    spc[0x2E:0x4E] = mc.text('Four Chips', 32)
+    spc[0x2E:0x4E] = mc.text(TITLE, 32)
     spc[0x4E:0x6E] = mc.text('GMChiptune demo', 32)
     return bytes(spc)
 
@@ -307,9 +336,19 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     mc.sega_log = sega_log
     mc.GAME = 'GMChiptune demo'
-    for name, data in {'room.nsf': make_nsf(), 'room.gbs': make_gbs(), 'room.vgm': mc.make_vgm('ym2612', 'Four Chips'), 'room.spc': make_spc()}.items():
+    def write(name, data):
         (OUT / name).write_bytes(data)
         print(f'{name:10} {len(data):7} bytes')
+    write('room.nsf', make_nsf())
+    write('room.gbs', make_gbs())
+    write('room.vgm', mc.make_vgm('ym2612', TITLE))
+    write('room.spc', make_spc())
+    tune(NIGHT)
+    write('night.vgm', mc.make_vgm('ym2612', TITLE))
+    write('night.spc', make_spc())
+    write('night.gbs', make_gbs())
+    tune(HERO)
+    write('hero.nsf', make_nsf())
 
 
 if __name__ == '__main__':

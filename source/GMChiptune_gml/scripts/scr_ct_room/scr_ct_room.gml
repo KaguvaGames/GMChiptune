@@ -34,6 +34,33 @@ function ct_pixels(_x, _y, _w, _h, _color)
     draw_sprite_ext(_dot, 0, _x, _y, _w, _h, 0, _color, 1);
 }
 
+/// Every voice goes on as far as that frame of what is heard. One more chip for each voice is much work (on a slow computer more than it can do
+/// in time), and in a browser the music stops while it is done. So it gets 20 ms of a frame, in a browser 10: when that is not enough, the
+/// voices are shown late, and the music and the picture go on. A film (no player) waits for all of them
+function ct_follow_all(_voices, _player, _frame)
+{
+    static _first = 0;
+    var _n = array_length(_voices);
+    if (_n == 0) return;
+    if (_player == undefined)
+    {
+        for (var _i = 0; _i < _n; _i++) _voices[_i].follow(_frame);
+        return;
+    }
+    // counted on over the end of the tune: going back to its start would mean to seek, and that takes seconds
+    var _c = _voices[0];
+    if (_frame < _c.last) _c.before += _c.last - _frame;
+    _c.last = _frame;
+    _frame += _c.before;
+    var _began = get_timer(), _long = os_browser == browser_not_a_browser ? 20000 : 10000;
+    for (var _i = 0; _i < _n && get_timer() - _began < _long; _i++)
+    {
+        _first = (_first + 1) mod _n;
+        var _v = _voices[_first];
+        if (_v.at < _frame) _v.follow(min(_frame, _v.at + 4096));
+    }
+}
+
 /// One voice of the chip alone: its wave and how loud it is
 function CtVoice(_path, _index) constructor
 {
@@ -45,6 +72,8 @@ function CtVoice(_path, _index) constructor
     on = true;
     most = 0.002;       // the loudest so far
     at = 0;             // frames
+    last = 0;           // where the tune was, and the frames of its earlier rounds (only the first voice counts them)
+    before = 0;
     piece = buffer_create(2048 * 4, buffer_fixed, 4);
     wave = array_create(700, 0);
     chiptune_set_option(music, ChiptuneOption.SampleRate, ROOM_RATE);
@@ -100,14 +129,15 @@ function DemoRoomPage() constructor
     tv = -1;
     wide = 0;
     film = obj_ct_app.film;
+    reel = obj_ct_app.reel;         // a clip of it: scr_ct_scenes
     frame = 0;                      // of the film
     sound = -1;                     // of the film
     written = 0;
 
-    // the creatures: half of each, the other half is its mirror. a body, b its shadow
+    // a frog, a chick, a bell and a mouse: half of each, the other half is its mirror. a body, b its shadow
     static shapes = [
-        [".a....", ".aa...", ".aaaaa", "aaaaaa", "aa..aa", "aaaaaa", "aaaabb", ".aaaaa", ".aa.aa", ".aa..."],
-        ["......", "...aaa", "..aaaa", ".aaaaa", ".a..aa", ".a..aa", ".aaaaa", ".aaabb", ".aaaaa", ".a.aa."],
+        [".aaa..", "aa.aaa", "aa.aaa", "aaaaaa", "aaaaaa", "aabbbb", "aaaaaa", ".aaaaa", "aaaaaa", "aaa..a"],
+        [".....a", "...aaa", "..aaaa", "..aa.a", "..aaab", "aaaaaa", ".aaaaa", "..aaaa", "...aaa", "...a.."],
         ["....aa", "....aa", ".....a", "..aaaa", ".aaaaa", "aaa.aa", "aaaaaa", "aaabbb", ".aaaaa", "..aa.."],
         [".aa...", ".aaa..", "..aaaa", "..aaaa", "..a.aa", "..aaaa", "a.aaab", "aaaaaa", "..aaaa", "..a..a"]];
     creatures = [];
@@ -133,24 +163,12 @@ function DemoRoomPage() constructor
         clean_music();
         system = _system;
         noise = 1;
-        // the voices that this tune uses
-        var _probe = chiptune_load(path()), _n = chiptune_voice_count(_probe);
-        chiptune_free(_probe);
-        for (var _i = 0; _i < _n; _i++)
-        {
-            var _v = new CtVoice(path(), _i), _heard = false;
-            repeat (12)
-            {
-                _v.follow(_v.at + ROOM_RATE div 2);
-                if (_v.most > 0.003) { _heard = true; break; }
-            }
-            if (_heard && array_length(voices) < 8) { _v.follow(0); _v.loud = 0; array_push(voices, _v); }
-            else _v.free();
-        }
         music = chiptune_load(path());
         chiptune_set_option(music, ChiptuneOption.Loop, 1);
         chiptune_set_option(music, ChiptuneOption.Gain, systems[system].gain);     // all four sound equally loud
-        if (film) { chiptune_set_option(music, ChiptuneOption.SampleRate, ROOM_RATE); heard = 0; }
+        for (var _i = 0; _i < chiptune_voice_count(music); _i++) array_push(voices, new CtVoice(path(), _i)); // the tune uses all of them
+        if (reel != undefined && reel.nr == 0) noise = 0;
+        if (film || reel != undefined) { chiptune_set_option(music, ChiptuneOption.SampleRate, ROOM_RATE); heard = 0; }
         else
         {
             player = new ChiptunePlayer(music, { loop: true, gain: 0.8 });
@@ -175,16 +193,22 @@ function DemoRoomPage() constructor
     static step = function(_dt)
     {
         if (film) _dt = 1 / 30;
-        if (system < 0) insert(0);
+        if (reel != undefined) _dt = 1 / 60;
+        if (system < 0) insert(reel != undefined && reel.name == "super" ? 3 : 0);
         clock += _dt;
         noise = max(0, noise - _dt * 2.6);
         var _frame = 0;
-        if (film) { film_step(); _frame = heard; }
+        if (reel != undefined)
+        {
+            reel_step();
+            _frame = heard;
+        }
+        else if (film) { film_step(); _frame = heard; }
         else _frame = floor(player.position() * ROOM_RATE);
+        ct_follow_all(voices, player, _frame);
         for (var _i = 0; _i < array_length(voices); _i++)
         {
             var _v = voices[_i];
-            _v.follow(_frame);
             _v.hop += ((_v.on ? _v.loud : 0) - _v.hop) * min(1, _dt * 22);
         }
     };
@@ -206,6 +230,33 @@ function DemoRoomPage() constructor
         heard += 1470;
     };
     heard = 0;
+    /// The clips: the voices of the first chip come one by one; the tune goes on while the cartridge changes; the last chip
+    static reel_step = function()
+    {
+        var _t = reel.time(), _n = array_length(voices);
+        switch (reel.name)
+        {
+            case "voices":
+                for (var _i = 0; _i < _n; _i++) if (voices[_i].on != (_t >= _i * 1.6)) turn_voice(_i, _t >= _i * 1.6);
+                if (_t >= 9.6) reel.finish();
+                break;
+            case "four":
+                // each chip plays the next two bars of the tune
+                var _want = min(3, floor(_t / 2.4));
+                if (_want != system)
+                {
+                    insert(_want);
+                    chiptune_seek(music, _t);
+                    heard = round(_t * ROOM_RATE);
+                }
+                if (_t >= 9.6) reel.finish();
+                break;
+            default:
+                if (_t >= 8) reel.finish();
+        }
+        reel.take(music);
+        heard += ROOM_RATE div 60;
+    };
     static film_end = function()
     {
         var _b = buffer_create(44 + written, buffer_fixed, 1), _u = buffer_u32;
@@ -318,8 +369,16 @@ function DemoRoomPage() constructor
         texture_set_stage(shader_get_sampler_index(_sh, "u_tv"), surface_get_texture(tv));
         gpu_set_tex_filter_ext(shader_get_sampler_index(_sh, "u_tv"), true);
         _set("u_view", 16 / 9, _t, 2.34, system);
-        shader_set_uniform_f(shader_get_uniform(_sh, "u_eye"), 0.10 + 0.45 * sin(_t * 0.21), 0.55 + 0.12 * sin(_t * 0.17), 6.6 - 0.35 * sin(_t * 0.12));
-        shader_set_uniform_f(shader_get_uniform(_sh, "u_at"), 0.06 * sin(_t * 0.2), 0.02, 0);
+        var _eye = [0.10 + 0.45 * sin(_t * 0.21), 0.55 + 0.12 * sin(_t * 0.17), 6.6 - 0.35 * sin(_t * 0.12)], _at = [0.06 * sin(_t * 0.2), 0.02, 0];
+        if (reel != undefined)
+        {
+            var _k = ct_ease(_t / 7.5);
+            if (reel.name == "voices") { _eye = [lerp(-1.9, 0.35, _k), lerp(0.25, 0.62, _k), lerp(3.1, 6.4, _k)]; _at = [lerp(-0.95, 0, _k), lerp(0.10, 0.02, _k), 0]; }
+            else if (reel.name == "four") { _eye = [lerp(2.9, 0.4, _k), lerp(0.35, 0.60, _k), lerp(4.6, 6.3, _k)]; _at = [lerp(1.5, 0.05, _k), lerp(-0.45, 0.02, _k), 0.2]; }
+            else { _eye = [lerp(1.5, -2.3, _k), lerp(0.55, 0.15, _k), lerp(4.9, 3.5, _k)]; _at = [lerp(0.1, -0.85, _k), 0.02, 0]; }
+        }
+        shader_set_uniform_f(shader_get_uniform(_sh, "u_eye"), _eye[0], _eye[1], _eye[2]);
+        shader_set_uniform_f(shader_get_uniform(_sh, "u_at"), _at[0], _at[1], _at[2]);
         _set("u_glow", _r, _g, _b, noise);
         _set("u_led1", _led[0], _led[1], _led[2], _led[3]);
         _set("u_led2", _led[4], _led[5], _led[6], _led[7]);
@@ -339,11 +398,13 @@ function DemoRoomPage() constructor
     static draw = function()
     {
         if (system < 0) return;
+        if (wide == 0 && reel != undefined) wide = 1920;
         if (wide == 0) wide = film ? 1280 : ct_best_width([360, 480, 640, 800, 960, 1280], method(self, function(_p) { return picture(_p); }));
         picture(wide);
         gpu_set_tex_filter(true);
         draw_surface_stretched(canvas, 0, 0, DEMO_W, DEMO_H);
         gpu_set_tex_filter(false);
+        if (reel != undefined) { reel.keep(canvas); return; }
         var _s = systems[system];
         draw_set_alpha(0.6);
         demo_round(24, film ? 24 : 72, 560, 84, #0a0c14, 14);

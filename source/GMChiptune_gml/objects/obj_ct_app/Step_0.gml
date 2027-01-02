@@ -12,7 +12,11 @@ if (!chiptune_is_ready()) exit; // browsers: for a moment after the start
 if (first)
 {
     first = false;
-    open_page("room");
+    var _clip = reel != undefined ? reel.name : "";
+    if (array_contains(["band", "solo", "boy"], _clip)) open_page("band");
+    else if (_clip == "waves") open_page("waves");
+    else if (_clip == "gems" || _clip == "boss") open_page("run");
+    else open_page("room");
 }
 if (page != undefined) page.step(min(delta_time / 1000000, 0.1));
 if (!autotest)

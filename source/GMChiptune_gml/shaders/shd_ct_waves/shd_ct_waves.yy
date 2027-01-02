@@ -1,0 +1,9 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_ct_waves",
+  "name":"shd_ct_waves",
+  "parent":{"name":"Scripts","path":"folders/Demo/Scripts.yy",},
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

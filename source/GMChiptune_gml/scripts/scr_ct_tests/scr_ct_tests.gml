@@ -25,7 +25,7 @@ function ct_start()
     global.ct_state = { passed: 0, failed: 0, lines: [], part: "", index: -1, steps: [], at: 0, frames: 0, done: false, before: 0, bad: 0, time: 0, parts: [], shared: {}, wait: undefined, since: 0 };
     array_push(global.ct_state.parts, ["facts", ct_facts], ["every format", ct_formats], ["voices", ct_voices], ["tracks and ends", ct_ends]);
     array_push(global.ct_state.parts, ["tempo, gain, rate", ct_options], ["seek", ct_seek], ["heard position", ct_heard], ["playlist", ct_playlist]);
-    array_push(global.ct_state.parts, ["broken files", ct_broken], ["wrong arguments", ct_wrong], ["tools", ct_tools], ["the player", ct_player], ["speed", ct_speed], ["shutdown", ct_shutdown]);
+    array_push(global.ct_state.parts, ["broken files", ct_broken], ["wrong arguments", ct_wrong], ["tools", ct_tools], ["the player", ct_player], ["shaders", ct_shaders], ["speed", ct_speed], ["shutdown", ct_shutdown]);
 }
 /// Frees what a part left open when the page is closed in the middle
 function ct_stop()
@@ -181,6 +181,13 @@ function ct_load_bytes(_name)
 }
 
 // ------------------------------------------------------------------------------------------------------------------------- parts
+
+/// A phone may refuse a shader that a computer takes
+function ct_shaders()
+{
+    var _all = [shd_ct_room, shd_ct_voxel, shd_ct_glow, shd_ct_waves];
+    for (var _i = 0; _i < array_length(_all); _i++) ct_ok(shader_is_compiled(_all[_i]), $"{shader_get_name(_all[_i])} compiled"); // (a browser has no names of shaders)
+}
 
 function ct_facts()
 {

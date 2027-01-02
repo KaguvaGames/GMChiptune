@@ -46,17 +46,17 @@ built and tested.
 
 ## Status
 
-Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 329 checks, among them a
+Version 1.0.0, 2026-12-25, GameMaker runtime 2024.14.4.268. The demo tests itself with 334 checks, among them a
 checksum of 3 seconds of every format: the same file gives the same samples, bit for bit, on every platform below.
 (The runs with 314 were before the 9 checks of the speed part, and those with 323 before 6 checks of sounds made after
-another one was freed.)
+another one was freed, and those with 329 before the checks of the demo's own shaders and tunes.)
 
 | Platform | Self-test | Where |
 |---|---|---|
-| Windows x64 | 329 passed, 0 failed | a PC, 2027-01-01 |
-| macOS (universal: Apple processor and Intel) | 323 passed, 0 failed | a Mac mini (Apple processor) |
-| Linux x64 | 314 passed, 0 failed | Ubuntu 24.04, a virtual machine |
-| HTML5 | 329 passed, 0 failed | Edge without a window, 2027-01-01 |
+| Windows x64 | 334 passed, 0 failed | a PC, 2027-01-02 |
+| macOS (universal: Apple processor and Intel) | 334 passed, 0 failed | a Mac mini (Apple processor), 2027-01-02 |
+| Linux x64 | 334 passed, 0 failed | Ubuntu 24.04, a virtual machine, 2027-01-02 |
+| HTML5 | 334 passed, 0 failed | Edge without a window, 2027-01-02 |
 | Android (arm64, armv7, x86_64) | 314 passed, 0 failed | emulator, Android 15, arm64 |
 | iOS | 314 passed, 0 failed | iPhone 17 simulator, iOS 27.2 |
 | iOS, real phone | 323 passed, 0 failed (silent) | iPhone 13; libgme as its own embedded framework |
@@ -97,11 +97,26 @@ The project in `source/GMChiptune_gml` starts with **One tune, four chips**: an 
 written for the NES, the Game Boy, the Mega Drive and the Super Nintendo. Change the cartridge while it plays, and touch a
 little monster to silence its voice.
 
+Three more pages show what a game can do with the voices of a tune (keys or touch, and "Back to menu"):
+
+- **The concert:** every voice has its own musician, its own lamp and its own part of the wall, which shows that voice's
+  sound. Silence one, let one play alone, or change the tempo without changing the notes.
+- **Waves:** a landscape made of the last seconds of sound of every voice.
+- **The run:** a small game where every gem brings back one voice and some colour, and a monster leaves only bass and drums until you beat it.
+
+A voice's picture comes from a second copy of the same player in which only that voice plays. The heights of the waves are
+made to fill their place, so they show the shape of the sound, not how loud it is.
+
+Start the game with the environment variable `GMCHIPTUNE_SHOW` set to `voices`, `four`, `super`, `band`, `solo`, `boy`,
+`waves`, `gems` or `boss`, and it saves that scene as raw pictures (1920x1080, 60 for each second) with exactly their sound
+(`sound.wav`) in the folder `chiptune_show` of the save folder.
+
 ![The player of the demo](docs/pictures/player.png)
 
 Then a player with every test file, track list, seek bar, tempo and volume, fades
 and a button for every voice; and the self-test. The test music was written by `tools/music/make_chips.py` for
-GMChiptune, and so was the tune of the first page (`tools/music/make_room_tune.py`), given to the public domain.
+GMChiptune, and so were the three tunes of the pages, "Four Chips", "Night Lights" and "Little Hero"
+(`tools/music/make_room_tune.py`), all given to the public domain.
 
 ## Know before you use it
 
