@@ -162,25 +162,41 @@ vec2 map(vec3 p) {
     add(box(b, vec3(0.108, 0.62 + 0.13 * sin(n * 2.6), 0.42 + 0.05 * sin(n * 4.0)), 0.02) * 0.9, 50.0 + n + 3.0);
     return best;
 }
-vec3 normal(vec3 p) {
-    vec3 n = vec3(0.0);
-    for (int i = 0; i < 4; i++) {
+// The normal, how closed in the place is, and the shadow of the lamp, in one loop: every call of map in the code is compiled again, and
+// Direct3D takes seconds for each.
+vec3 normal;
+float dark;
+float shadow;
+void feel(vec3 p, float id) {
+    vec3 l = vec3(-3.8, 3.9, 3.0) - p;
+    float far = length(l);
+    l /= far;
+    far -= 0.1;
+    normal = vec3(0.0);
+    shadow = 1.0;
+    float t = 0.06;
+    for (int i = 0; i < 23; i++) {
         float k = float(i);
         vec3 e = vec3(k == 0.0 || k == 3.0 ? 1.0 : -1.0, k > 1.5 ? 1.0 : -1.0, k == 1.0 || k == 3.0 ? 1.0 : -1.0);
-        n += e * map(p + e * 0.004).x;
+        vec3 q = p + e * 0.004;
+        if (k > 4.5) q = p + normal * 0.02 + l * t;
+        else if (k > 3.5) q = p + normal * 0.13;
+        float d = map(q).x;
+        if (k < 3.5) {
+            normal += e * d;
+            if (k > 2.5) normal = normalize(normal);
+        }
+        else if (k < 4.5) {
+            dark = clamp(d / 0.13, 0.0, 1.0) * 0.65 + 0.35;
+            if (id > 2.5 && id < 3.5) break;        // the screen has no shadow
+        }
+        else {
+            shadow = min(shadow, 6.0 * d / t);
+            t += clamp(d, 0.06, 0.6);
+            if (shadow < 0.02 || t > far) break;
+        }
     }
-    return normalize(n);
-}
-float shadow(vec3 p, vec3 l, float far) {
-    float t = 0.06;
-    float k = 1.0;
-    for (int i = 0; i < 18; i++) {
-        float d = map(p + l * t).x;
-        k = min(k, 6.0 * d / t);
-        t += clamp(d, 0.06, 0.6);
-        if (k < 0.02 || t > far) break;
-    }
-    return clamp(k, 0.0, 1.0);
+    shadow = clamp(shadow, 0.0, 1.0);
 }
 vec3 picture(vec2 s) {                  // the television's picture at a place of the screen (-1..1)
     vec2 u = s * 0.5 + 0.5;
@@ -280,9 +296,8 @@ vec3 shade(vec3 p, vec3 rd, float id, vec3 n) {
     vec3 l = vec3(-3.8, 3.9, 3.0) - p;
     float r = length(l);
     l /= r;
-    float dark = clamp(map(p + n * 0.13).x / 0.13, 0.0, 1.0) * 0.65 + 0.35;
     vec3 warm = vec3(1.0, 0.60, 0.30) * 26.0 / (1.0 + r * r);
-    float sh = id > 2.5 && id < 3.5 ? 1.0 : shadow(p + n * 0.02, l, r - 0.1);
+    float sh = shadow;
     vec3 light = warm * max(dot(n, l), 0.0) * sh;
     light += vec3(0.10, 0.11, 0.24) * (0.8 + 0.4 * n.y) * dark;
     vec3 v = vec3(TV.x - 0.42, 0.10, 1.05) - p;
@@ -322,7 +337,8 @@ void main() {
         t += h.x * 0.92;
     }
     vec3 p = ro + rd * t;
-    vec3 col = shade(p, rd, id, normal(p));
+    feel(p, id);
+    vec3 col = shade(p, rd, id, normal);
     // the glow of the screen in the air
     vec3 a = TV + vec3(-0.42, 0.0, 1.1) - ro;
     col += u_glow.rgb * 0.10 * exp(-0.9 * length(a - rd * dot(a, rd)));
